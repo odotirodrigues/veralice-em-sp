@@ -1,0 +1,1231 @@
+/* ==========================================================================
+   VERALICE EM SÃO PAULO • Zine Interativo de Verão
+   Estética scrapbook / neo-brutalismo editorial fiel ao PDF
+   ========================================================================== */
+
+:root {
+  --ink: #1c2434;
+  --ink-soft: #3a4559;
+  --paper: #ffffff;
+  --cream: #fff9e6;
+  --pink: #f45b93;
+  --pink-hover: #e1427e;
+  --yellow: #ffe066;
+  --blue: #4f8df5;
+  --green: #2eb872;
+  --purple: #7c63f2;
+  --border: 2.5px solid var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-sm: 2.5px 2.5px 0 var(--ink);
+  --radius: 2px;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-poster: "Fredoka", "Space Grotesk", sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease;
+}
+
+/* ==========================================================================
+   Fundos texturizados fiéis às 15 páginas do PDF
+   ========================================================================== */
+
+body[data-bg="pink-dots"] {
+  background-color: #f39ec0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.38) 2px, transparent 2px);
+  background-size: 26px 26px;
+}
+
+body[data-bg="beige-grid"] {
+  background-color: #efe4d2;
+  background-image:
+    linear-gradient(to right, rgba(28, 36, 52, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 36, 52, 0.065) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+body[data-bg="mint-grid"] {
+  background-color: #eaf7ee;
+  background-image:
+    linear-gradient(to right, rgba(46, 184, 114, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 184, 114, 0.12) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+body[data-bg="lavender-grid"] {
+  background-color: #f2ecfc;
+  background-image:
+    linear-gradient(to right, rgba(124, 99, 242, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 99, 242, 0.11) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+body[data-bg="yellow-grid"] {
+  background-color: #fdf6dc;
+  background-image:
+    linear-gradient(to right, rgba(212, 162, 16, 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 162, 16, 0.13) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+body[data-bg="peach-dots"] {
+  background-color: #fcece4;
+  background-image: radial-gradient(rgba(244, 91, 147, 0.2) 2px, transparent 2px);
+  background-size: 24px 24px;
+}
+
+body[data-bg="blue-grid"] {
+  background-color: #e8f2fc;
+  background-image:
+    linear-gradient(to right, rgba(79, 141, 245, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(79, 141, 245, 0.12) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+body[data-bg="stripes-warm"] {
+  background-color: #f6ece4;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0.45) 14px,
+    transparent 14px,
+    transparent 28px
+  );
+}
+
+/* ==========================================================================
+   Barra de navegação superior (Zine Ribbon)
+   ========================================================================== */
+
+.zine-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: var(--border);
+}
+
+.zine-topbar__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.6rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  color: var(--yellow);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 0.3rem 0.7rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  transform: rotate(-1deg);
+  transition: transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.brand-pill:hover {
+  transform: rotate(0deg) translateY(-1px);
+}
+
+.topbar-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.topbar-tab {
+  text-decoration: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.topbar-tab:hover {
+  background: var(--yellow);
+  border-color: var(--ink);
+}
+
+.topbar-tab.is-active {
+  background: var(--pink);
+  color: #ffffff;
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  padding: 0.28rem 0.65rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+}
+
+.progress-pill:hover {
+  transform: translate(-1px, -1px);
+}
+
+.progress-pill.is-complete {
+  background: var(--green);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Container Principal
+   ========================================================================== */
+
+.zine-stage {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3.5rem;
+  animation: pageIn 0.22s ease-out;
+}
+
+.zine-stage:focus {
+  outline: none;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   Elementos Zine Compartilhados (Stickers, Botões, Fitas, Post-its)
+   ========================================================================== */
+
+.zine-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.ribbon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--ink);
+  color: #ffffff;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: rotate(-1.2deg);
+  box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.55);
+}
+
+.header-right-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.dashed-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px dashed var(--ink);
+  padding: 0.4rem 0.85rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transform: rotate(1deg);
+}
+
+.sticker-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.35rem;
+}
+
+.sticker-word {
+  display: inline-block;
+  border: var(--border);
+  padding: 0.35rem 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 3.2vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-sm);
+}
+
+.zine-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: var(--border);
+  padding: 0.65rem 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.zine-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4.5px 4.5px 0 var(--ink);
+}
+
+.zine-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.zine-btn--dark {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+.zine-btn--dark-white {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.zine-btn--pink {
+  background: var(--pink);
+  color: #ffffff;
+}
+
+.zine-btn--pink:hover {
+  background: var(--pink-hover);
+}
+
+.zine-btn--blue {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.zine-btn--maps {
+  background: #e9fbf1;
+  color: #0e5a36;
+}
+
+.zine-btn--maps:hover {
+  background: #cef5df;
+}
+
+.zine-btn--sm {
+  padding: 0.42rem 0.85rem;
+  font-size: 0.84rem;
+}
+
+/* Botão/Carimbo "Já fui!" */
+.done-stamp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: var(--border);
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s ease;
+}
+
+.done-stamp-btn:hover {
+  background: #f0fdf4;
+  transform: translate(-1px, -1px);
+}
+
+.done-stamp-btn.is-done {
+  background: var(--green);
+  color: #ffffff;
+  transform: rotate(-1.5deg);
+}
+
+/* Cartão principal estilo folha de caderno com fita washi */
+.notebook-card {
+  position: relative;
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(28, 36, 52, 0.055) 31px,
+    rgba(28, 36, 52, 0.055) 32px
+  );
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 1.65rem 1.75rem;
+}
+
+.washi-tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.2deg);
+  width: 94px;
+  height: 20px;
+  background: var(--tape-color, #ffe066);
+  opacity: 0.88;
+  border: 1.5px solid rgba(28, 36, 52, 0.18);
+  pointer-events: none;
+}
+
+.notebook-card p {
+  margin: 0 0 0.95rem;
+  font-size: 1.04rem;
+  color: var(--ink);
+}
+
+.notebook-card p:last-child {
+  margin-bottom: 0;
+}
+
+.notebook-list {
+  margin: 0 0 1.05rem;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 1.02rem;
+}
+
+.action-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+/* Bilhete de Metrô / Trem */
+.metro-ticket {
+  margin-top: 1.25rem;
+  background: var(--cream);
+  border: 2.5px dashed var(--ink);
+  padding: 1.15rem 1.35rem;
+  position: relative;
+}
+
+.metro-ticket__label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  margin-bottom: 0.45rem;
+}
+
+.metro-ticket__text {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+
+/* Cores oficiais das linhas de Metrô / CPTM */
+.line-azul {
+  color: #1656b3;
+  font-weight: 700;
+}
+
+.line-verde {
+  color: #0b7a4b;
+  font-weight: 700;
+}
+
+.line-esmeralda {
+  color: #00826b;
+  font-weight: 700;
+}
+
+.line-lilas {
+  color: #7c3aed;
+  font-weight: 700;
+}
+
+/* Post-its inclinados */
+.postit {
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 1.15rem 1.25rem;
+  background: var(--postit-bg, #fff08a);
+  transform: rotate(var(--postit-rot, 1deg));
+  transition: transform 0.18s ease;
+}
+
+.postit:hover {
+  transform: rotate(0deg) translateY(-2px);
+}
+
+.postit__title {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.postit__body {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+/* Polaroid ilustrada */
+.polaroid {
+  background: #ffffff;
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 0.85rem 0.85rem 1.15rem;
+  transform: rotate(-1.4deg);
+  max-width: 310px;
+  margin: 0 auto;
+  transition: transform 0.2s ease;
+}
+
+.polaroid:hover {
+  transform: rotate(0deg) scale(1.015);
+}
+
+.polaroid__img-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 1.5px solid rgba(28, 36, 52, 0.15);
+  background: #faf6f0;
+}
+
+.polaroid__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.polaroid__caption {
+  margin: 0.8rem 0 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   PÁGINA 1: CAPA
+   ========================================================================== */
+
+.cover-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.88fr;
+  gap: 2.25rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.cover-stickers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.cover-stickers__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.cover-stickers .sticker-word {
+  font-size: clamp(2rem, 4.6vw, 3.35rem);
+  padding: 0.35rem 1.1rem;
+}
+
+.cover-card {
+  transform: rotate(-0.5deg);
+}
+
+.cover-card__lead {
+  font-size: 1.08rem;
+}
+
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+}
+
+.cover-poster-frame {
+  position: relative;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  padding: 0.7rem;
+  transform: rotate(1.6deg);
+  max-width: 410px;
+  margin: 0 auto;
+  transition: transform 0.2s ease;
+}
+
+.cover-poster-frame:hover {
+  transform: rotate(0.4deg);
+}
+
+.cover-poster-inner {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(28, 36, 52, 0.14);
+  aspect-ratio: 3 / 4;
+}
+
+.cover-poster-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cover-poster-title {
+  position: absolute;
+  top: 4.5%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 0.75rem;
+}
+
+.cover-poster-title__main {
+  display: block;
+  font-family: var(--font-poster);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+  color: #c93b5b;
+  text-shadow:
+    -2px -2px 0 #ffffff,
+     2px -2px 0 #ffffff,
+    -2px  2px 0 #ffffff,
+     2px  2px 0 #ffffff,
+     0px  4px 0 rgba(28, 36, 52, 0.25);
+}
+
+.cover-poster-title__sub {
+  display: inline-block;
+  margin-top: 0.2rem;
+  font-family: var(--font-poster);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 3vw, 2.15rem);
+  line-height: 1;
+  color: #1f3b68;
+  text-shadow:
+    -2px -2px 0 #ffffff,
+     2px -2px 0 #ffffff,
+    -2px  2px 0 #ffffff,
+     2px  2px 0 #ffffff,
+     0px  3px 0 rgba(28, 36, 52, 0.22);
+}
+
+.cover-poster-title__sp {
+  color: #4f8df5;
+}
+
+.cover-mini-progress {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid var(--ink);
+  padding: 0.45rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   PÁGINA 2: TRACKLIST DE JANEIRO (ÍNDICE CLICÁVEL + FILTROS + CHECKLIST)
+   ========================================================================== */
+
+.progress-banner {
+  background: #ffffff;
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.progress-banner__text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.progress-bar-track {
+  flex: 1;
+  min-width: 180px;
+  max-width: 360px;
+  height: 14px;
+  background: #f3ede2;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink), var(--yellow), var(--green));
+  transition: width 0.3s ease;
+}
+
+.filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.filter-chip {
+  border: 2px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  padding: 0.36rem 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.filter-chip:hover {
+  background: var(--yellow);
+  transform: translateY(-1px);
+}
+
+.filter-chip.is-active {
+  background: var(--ink);
+  color: var(--yellow);
+  box-shadow: 2px 2px 0 var(--pink);
+}
+
+.tracklist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.track-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--card-bg, #ffffff);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 1.05rem 1.1rem;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  cursor: pointer;
+}
+
+.track-card:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.track-card.is-done {
+  opacity: 0.92;
+}
+
+.track-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.track-card__date {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.03em;
+  color: #8f2a57;
+}
+
+.track-card__check {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.track-card__check:hover {
+  background: var(--yellow);
+  transform: scale(1.08);
+}
+
+.track-card__check.is-done {
+  background: var(--green);
+  color: #ffffff;
+}
+
+.track-card__title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+
+.track-card.is-done .track-card__title {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.track-card__sub {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.track-card__done-pill {
+  display: inline-block;
+  margin-top: 0.55rem;
+  align-self: flex-start;
+  background: var(--green);
+  color: #ffffff;
+  border: 1.5px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  transform: rotate(-1.5deg);
+}
+
+.empty-filter-box {
+  grid-column: 1 / -1;
+  background: #ffffff;
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 2rem;
+  text-align: center;
+}
+
+/* ==========================================================================
+   PÁGINAS 3–14: DETALHE DE CADA ROLÊ
+   ========================================================================== */
+
+.role-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 0.9fr;
+  gap: 1.65rem;
+  align-items: start;
+}
+
+.role-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+/* Diário de bordo pessoal (salvo no navegador) */
+.journal-box {
+  margin-top: 1.25rem;
+  background: rgba(255, 255, 255, 0.86);
+  border: 2px solid var(--ink);
+  padding: 0.85rem 1.1rem;
+}
+
+.journal-box summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ink);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.journal-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.journal-box__hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.journal-textarea {
+  width: 100%;
+  margin-top: 0.7rem;
+  min-height: 78px;
+  resize: vertical;
+  border: 2px solid var(--ink);
+  padding: 0.65rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  background: #fffdf7;
+  color: var(--ink);
+}
+
+.journal-textarea:focus {
+  outline: 2px solid var(--pink);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   PÁGINA 15: GUIA DO METRÔ & KIT VERÃO
+   ========================================================================== */
+
+.metro-table-wrap {
+  background: #ffffff;
+  border: var(--border);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+  margin-bottom: 1.6rem;
+}
+
+.metro-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.metro-table th {
+  background: var(--ink);
+  color: #ffffff;
+  text-align: left;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: var(--border);
+}
+
+.metro-table td {
+  padding: 1.1rem;
+  vertical-align: top;
+  border-bottom: 1.5px solid rgba(28, 36, 52, 0.16);
+  border-right: 1.5px solid rgba(28, 36, 52, 0.12);
+}
+
+.metro-table tr:last-child td {
+  border-bottom: none;
+}
+
+.metro-table td:last-child {
+  border-right: none;
+}
+
+.metro-table tr.is-highlighted {
+  background: #fffbeb;
+}
+
+.metro-dest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.metro-dest-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.35rem;
+  text-decoration: none;
+  color: var(--ink);
+  background: #f8fafc;
+  border: 1.8px solid var(--ink);
+  padding: 0.32rem 0.6rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.3;
+  transition: all 0.12s ease;
+}
+
+.metro-dest-chip:hover {
+  background: var(--yellow);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.metro-dest-chip.is-done {
+  background: #dcfce7;
+}
+
+.metro-dest-note {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.kit-postits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.kit-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.kit-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.94rem;
+}
+
+.kit-checklist input[type="checkbox"] {
+  accent-color: var(--ink);
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.kit-checklist .is-checked {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   Rodapé de navegação da página
+   ========================================================================== */
+
+.zine-footer {
+  margin-top: 2.25rem;
+  padding-top: 1.15rem;
+  border-top: 2px dashed rgba(28, 36, 52, 0.25);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.zine-footer__meta {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.zine-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Toast de feedback */
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(90px);
+  background: var(--ink);
+  color: var(--yellow);
+  border: 2px solid var(--yellow);
+  padding: 0.6rem 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 4px 4px 0 rgba(28, 36, 52, 0.35);
+  z-index: 80;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.toast.is-visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Responsividade (Celular & Tablet)
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .cover-grid,
+  .role-layout,
+  .kit-postits-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tracklist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cover-poster-frame {
+    max-width: 340px;
+    transform: rotate(0.8deg);
+  }
+}
+
+@media (max-width: 620px) {
+  .zine-topbar__inner {
+    padding: 0.5rem 0.75rem;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .brand-pill {
+    font-size: 0.78rem;
+    padding: 0.26rem 0.55rem;
+    order: 1;
+  }
+
+  .progress-pill {
+    order: 2;
+    font-size: 0.78rem;
+    padding: 0.24rem 0.55rem;
+  }
+
+  .topbar-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.35rem;
+    padding-top: 0.25rem;
+    border-top: 1.5px dashed rgba(28, 36, 52, 0.16);
+  }
+
+  .topbar-tab {
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.4rem;
+  }
+
+  .zine-stage {
+    padding: 1.15rem 0.85rem 3rem;
+  }
+
+  .tracklist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .notebook-card {
+    padding: 1.3rem 1.15rem;
+  }
+
+  .sticker-word {
+    font-size: 1.3rem;
+    padding: 0.3rem 0.7rem;
+  }
+
+  .cover-stickers .sticker-word {
+    font-size: 2rem;
+  }
+
+  .zine-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .zine-footer__nav {
+    justify-content: space-between;
+  }
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERALICE EM SÃO PAULO • Zine Interativo de Verão</title>
+  <meta name="description" content="Guia de sobrevivência em SP: um zine clicável com 12 rolês escolhidos a dedo para gastar pouco ou nada, saindo fácil do Jabaquara ou de Jurubatuba." />
+  <meta property="og:title" content="VERALICE EM SÃO PAULO • Zine Interativo de Verão" />
+  <meta property="og:description" content="12 rolês econômicos em SP (02 a 23 de janeiro) com guia de metrô, checklist e mapas!" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='%23f45b93' stroke='%231c2434' stroke-width='4'/%3E%3Cpath d='M32 14l5.2 11.2 12.3 1.5-9.1 8.5 2.4 12.2L32 41.4l-10.8 6 2.4-12.2-9.1-8.5 12.3-1.5z' fill='%23ffe066' stroke='%231c2434' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-bg="pink-dots">
+  <header class="zine-topbar" role="banner">
+    <div class="zine-topbar__inner">
+      <a href="#capa" class="brand-pill" data-nav="capa" aria-label="Ir para a capa">
+        <span class="brand-pill__star" aria-hidden="true">★</span>
+        <span>VERALICE EM SP</span>
+      </a>
+
+      <nav class="topbar-tabs" aria-label="Navegação principal">
+        <a href="#capa" class="topbar-tab" data-nav="capa">Capa</a>
+        <a href="#indice" class="topbar-tab" data-nav="indice">Tracklist</a>
+        <a href="#metro" class="topbar-tab" data-nav="metro">Metrô & Kit</a>
+      </nav>
+
+      <a href="#indice" class="progress-pill" id="topbar-progress" title="Ver progresso dos 12 rolês">
+        <span class="progress-pill__check" aria-hidden="true">✓</span>
+        <span id="progress-pill-text">0/12</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="app" class="zine-stage" tabindex="-1"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
