@@ -809,3 +809,82 @@ window.ZINE_DATA.KIT_VERAO_ITEMS = [
   { id: "canga", label: "Canga para os parques" },
   { id: "guardachuva", label: "Guarda-chuva compacto (chuvas de verão!)" }
 ];
+
+window.ZINE_DATA.IDEA_VIBES = [
+  { id: "kpop", label: "★ K-pop & Ásia", color: "#ffdbe9" },
+  { id: "comida", label: "🍜 Comida & Café", color: "#fff08a" },
+  { id: "cultura", label: "🎨 Cultura & Museu", color: "#eedcff" },
+  { id: "parque", label: "🌿 Parque & Ar Livre", color: "#c1f4d6" },
+  { id: "cinema", label: "🎬 Cinema & Música", color: "#bae3ff" },
+  { id: "compras", label: "🛍 Compras & Brechó", color: "#ffe4c4" }
+];
+
+// Lugares famosos de SP para detectar site/guia oficial automaticamente quando ela digitar
+window.ZINE_DATA.KNOWN_SP_PLACES = [
+  { keywords: ["masp"], label: "Site Oficial do MASP", url: "https://masp.org.br/" },
+  { keywords: ["pinacoteca", "pina"], label: "Site da Pinacoteca", url: "https://pinacoteca.org.br/" },
+  { keywords: ["mis", "museu da imagem"], label: "Site do MIS SP", url: "https://mis-sp.org.br/" },
+  { keywords: ["farol santander"], label: "Farol Santander", url: "https://www.farolsantander.com.br/" },
+  { keywords: ["catavento"], label: "Museu Catavento", url: "https://museucatavento.org.br/" },
+  { keywords: ["beco do batman"], label: "Guia Beco do Batman", url: "https://www.cidadedesaopaulo.com/atrativos/beco-do-batman/" },
+  { keywords: ["galeria do rock"], label: "Galeria do Rock", url: "https://www.galeriadorock.com.br/" },
+  { keywords: ["jardim botanico", "jardim botânico"], label: "Jardim Botânico SP", url: "https://jardimbotanico.com.br/" },
+  { keywords: ["museu da lingua", "museu da língua"], label: "Museu da Língua Portuguesa", url: "https://www.museudalinguaportuguesa.org.br/" },
+  { keywords: ["museu do futebol"], label: "Museu do Futebol", url: "https://museudofutebol.org.br/" },
+  { keywords: ["itau cultural", "itaú cultural"], label: "Itaú Cultural", url: "https://www.itaucultural.org.br/" },
+  { keywords: ["casa das rosas"], label: "Casa das Rosas", url: "https://www.casadasrosas.org.br/" },
+  { keywords: ["ccbb"], label: "CCBB São Paulo", url: "https://ccbb.com.br/sao-paulo/" },
+  { keywords: ["mercadao", "mercadão", "mercado municipal"], label: "Mercado Municipal SP", url: "https://www.mercadomunicipalsp.com/" },
+  { keywords: ["theatro municipal", "teatro municipal"], label: "Theatro Municipal", url: "https://theatromunicipal.org.br/" },
+  { keywords: ["aquario", "aquário"], label: "Aquário de São Paulo", url: "https://www.aquariodesp.com.br/" },
+  { keywords: ["zoologico", "zoológico", "zoo sp"], label: "Zoológico de São Paulo", url: "https://zoologico.com.br/" },
+  { keywords: ["hopi hari"], label: "Hopi Hari", url: "https://www.hopihari.com.br/" },
+  { keywords: ["bixiga", "feirinha do bixiga"], label: "Guia do Bixiga", url: "https://www.cidadedesaopaulo.com/atrativos/bixiga/" },
+  { keywords: ["liberdade"], label: "Guia Bairro da Liberdade", url: "https://www.cidadedesaopaulo.com/atrativos/liberdade/" },
+  { keywords: ["bom retiro"], label: "Guia do Bom Retiro", url: "https://www.cidadedesaopaulo.com/atrativos/bom-retiro/" },
+  { keywords: ["sesc 24 de maio"], label: "Sesc 24 de Maio", url: "https://www.sescsp.org.br/unidades/24-de-maio/" },
+  { keywords: ["sesc pompeia", "sesc pompéia"], label: "Sesc Pompeia", url: "https://www.sescsp.org.br/unidades/pompeia/" },
+  { keywords: ["parque do povo"], label: "Parque do Povo", url: "https://www.parquedopovo.org/" },
+  { keywords: ["parque augusta"], label: "Guia Parque Augusta", url: "https://www.cidadedesaopaulo.com/atrativos/parque-augusta/" },
+  { keywords: ["tomie ohtake"], label: "Instituto Tomie Ohtake", url: "https://www.institutotomieohtake.org.br/" }
+];
+
+// Sugestões extras fora dos 12 rolês para ela adicionar com 1 clique
+window.ZINE_DATA.BONUS_IDEA_SUGGESTIONS = [
+  {
+    title: "MASP (Terça Grátis!)",
+    vibe: "cultura",
+    note: "Na terça-feira a entrada é gratuita o dia todo — vale reservar ingresso online antes.",
+    customUrl: "https://masp.org.br/"
+  },
+  {
+    title: "Pinacoteca + Parque da Luz",
+    vibe: "cultura",
+    note: "Sábado a entrada na Pina é gratuita! Pertinho da estação Luz (Linha 1-Azul).",
+    customUrl: "https://pinacoteca.org.br/"
+  },
+  {
+    title: "Beco do Batman (Vila Madalena)",
+    vibe: "parque",
+    note: "Rua cheia de grafites, lojinhas criativas e fotos incríveis ao ar livre.",
+    customUrl: "https://www.cidadedesaopaulo.com/atrativos/beco-do-batman/"
+  },
+  {
+    title: "Karaokê na Liberdade",
+    vibe: "kpop",
+    note: "Cantar K-pop e clássicos com os amigos nas salas temáticas da Liberdade.",
+    customUrl: ""
+  },
+  {
+    title: "Sesc 24 de Maio (Piscina & Exposições)",
+    vibe: "cultura",
+    note: "Arquitetura incrível no Centro, exposições grátis e comedoria barata.",
+    customUrl: "https://www.sescsp.org.br/unidades/24-de-maio/"
+  },
+  {
+    title: "Cafeteria coreana no Bom Retiro",
+    vibe: "comida",
+    note: "Provar bingsu, pão doce coreano e bebidas fofas perto da Rua Prates.",
+    customUrl: ""
+  }
+];

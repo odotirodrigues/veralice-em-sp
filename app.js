@@ -1,5 +1,12 @@
 (() => {
-const { ROLES, METRO_GUIDE, KIT_VERAO_ITEMS } = window.ZINE_DATA;
+const {
+  ROLES,
+  METRO_GUIDE,
+  KIT_VERAO_ITEMS,
+  IDEA_VIBES,
+  KNOWN_SP_PLACES,
+  BONUS_IDEA_SUGGESTIONS
+} = window.ZINE_DATA;
 
 const STORAGE_KEY = "veralice_sp_zine_v1";
 
@@ -7,6 +14,9 @@ const state = {
   doneRoles: new Set(),
   kitChecked: new Set(),
   notes: {},
+  ideas: [],
+  selectedVibe: "kpop",
+  editingIdeaId: null,
   stationFilter: "todos",
   periodFilter: "todos",
   metroHighlight: "todos"
@@ -28,6 +38,9 @@ function loadState() {
     if (parsed.notes && typeof parsed.notes === "object") {
       state.notes = parsed.notes;
     }
+    if (Array.isArray(parsed.ideas)) {
+      state.ideas = parsed.ideas;
+    }
   } catch {
     // Ignora erros de armazenamento (ex.: modo privado restrito)
   }
@@ -40,7 +53,8 @@ function saveState() {
       JSON.stringify({
         doneRoles: [...state.doneRoles],
         kitChecked: [...state.kitChecked],
-        notes: state.notes
+        notes: state.notes,
+        ideas: state.ideas
       })
     );
   } catch {
@@ -81,7 +95,7 @@ function updateTopbar(activeView) {
 
 function getCurrentRoute() {
   const hash = (window.location.hash || "#capa").replace(/^#/, "").trim();
-  if (hash === "indice" || hash === "metro" || hash === "capa") {
+  if (hash === "indice" || hash === "metro" || hash === "capa" || hash === "ideias") {
     return hash;
   }
   const matched = ROLES.find((r) => r.slug === hash);
@@ -117,6 +131,53 @@ function toggleRoleDone(roleId) {
 
 function mapsUrl(query) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+function normalizeUrl(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  if (/^javascript:/i.test(trimmed)) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed)) return `https://${trimmed}`;
+  return "";
+}
+
+function detectLinkLabel(url) {
+  const lower = url.toLowerCase();
+  if (lower.includes("youtube.com") || lower.includes("youtu.be")) return "▶ Vídeo no YouTube";
+  if (lower.includes("tiktok.com")) return "♪ Vídeo no TikTok";
+  if (lower.includes("instagram.com")) return "◈ Reels / Post no Instagram";
+  if (lower.includes("google.com/maps") || lower.includes("goo.gl/maps")) return "📍 Link no Mapa";
+  return "🌐 Abrir Site / Blog salvo";
+}
+
+function normalizeSearch(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function detectKnownPlace(text) {
+  const clean = normalizeSearch(text);
+  if (!clean) return null;
+  return (
+    KNOWN_SP_PLACES.find((place) =>
+      place.keywords.some((kw) => clean.includes(normalizeSearch(kw)))
+    ) || null
+  );
+}
+
+function buildIdeaAutoLinks(title) {
+  const qBase = title.toLowerCase().includes("são paulo") || title.toLowerCase().includes("sp")
+    ? title
+    : `${title} São Paulo`;
+  return {
+    youtube: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${qBase} vlog dica`)}`,
+    tiktok: `https://www.tiktok.com/search?q=${encodeURIComponent(qBase)}`,
+    blog: `https://www.google.com/search?q=${encodeURIComponent(`${qBase} blog roteiro dica`)}`,
+    maps: mapsUrl(qBase)
+  };
 }
 
 function escapeHtml(str) {
@@ -165,7 +226,8 @@ function renderCover() {
 
           <div class="cover-actions">
             <a href="#indice" class="zine-btn zine-btn--dark">ABRIR ÍNDICE INTERATIVO →</a>
-            <a href="#metro" class="zine-btn zine-btn--pink">MAPA DO METRÔ</a>
+            <a href="#ideias" class="zine-btn zine-btn--pink">★ IDEIAS DE ROLÊS</a>
+            <a href="#metro" class="zine-btn">MAPA DO METRÔ</a>
           </div>
         </div>
 
@@ -322,6 +384,7 @@ function renderIndex() {
       <span class="zine-footer__meta">VERALICE EM SP • Índice Clicável (${filtered.length} de ${ROLES.length} rolês)</span>
       <div class="zine-footer__nav">
         <a href="#capa" class="zine-btn zine-btn--sm">← Capa</a>
+        <a href="#ideias" class="zine-btn zine-btn--pink zine-btn--sm">★ Ideias de Rolês</a>
         <a href="#metro" class="zine-btn zine-btn--sm">Ir para Guia de Metrô →</a>
       </div>
     </footer>
@@ -584,7 +647,238 @@ function renderMetro() {
       <span class="zine-footer__meta">VERALICE EM SP • Guia Interativo • Página 15 de 15</span>
       <div class="zine-footer__nav">
         <a href="#role-12" class="zine-btn zine-btn--sm">← 12. IMS + CineSesc</a>
+        <a href="#ideias" class="zine-btn zine-btn--pink zine-btn--sm">★ Ideias de Rolês</a>
         <a href="#indice" class="zine-btn zine-btn--sm">↑ Voltar à Tracklist</a>
+      </div>
+    </footer>
+  `;
+}
+
+function renderIdeas() {
+  document.body.dataset.bg = "ideas-grid";
+
+  return `
+    <div class="zine-header-row">
+      <div class="ribbon-badge">MURAL LIVRE • SUAS VONTADES & DESCOBERTAS EM SP</div>
+      <div class="header-right-group">
+        <span class="dashed-sticker">★ VÍDEOS • BLOGS • SITES • MAPA ★</span>
+        <a href="#indice" class="zine-btn zine-btn--sm">↑ Tracklist</a>
+      </div>
+    </div>
+
+    <div class="sticker-title-group">
+      <span class="sticker-word" style="background:#f45b93;color:#ffffff;transform:rotate(-1deg);">IDEIAS</span>
+      <span class="sticker-word" style="background:#ffe066;color:#1c2434;transform:rotate(0.9deg);">DE</span>
+      <span class="sticker-word" style="background:#1c2434;color:#ffe066;transform:rotate(-0.7deg);">ROLÊS</span>
+    </div>
+
+    <section class="ideas-layout" aria-label="Adicionar e explorar ideias de rolês">
+      <div class="notebook-card">
+        <div class="washi-tape" style="--tape-color:#ffa8c8;"></div>
+        <form class="idea-form" id="idea-form" autocomplete="off">
+          <div class="idea-field">
+            <label for="idea-title">O que você quer fazer ou onde quer ir em SP?</label>
+            <input
+              id="idea-title"
+              name="title"
+              type="text"
+              class="idea-input"
+              required
+              maxlength="120"
+              placeholder="Ex.: Ir no MASP, Cafeteria coreana, Beco do Batman, Karaokê..."
+            />
+            <div class="idea-detected-hint" id="idea-detected-hint"></div>
+          </div>
+
+          <div class="idea-field">
+            <label>Qual é a vibe desse rolê?</label>
+            <div class="vibe-picker" role="group" aria-label="Escolher vibe do rolê">
+              ${IDEA_VIBES.map(
+                (v) => `
+                <button
+                  type="button"
+                  class="vibe-option ${state.selectedVibe === v.id ? "is-selected" : ""}"
+                  style="--vibe-bg:${v.color};"
+                  data-select-vibe="${v.id}"
+                >${v.label}</button>`
+              ).join("")}
+            </div>
+          </div>
+
+          <div class="idea-field">
+            <label for="idea-url">
+              Link de vídeo, site ou blog
+              <span class="idea-field__opt">(opcional — cole um link do YouTube, TikTok, Instagram ou blog)</span>
+            </label>
+            <input
+              id="idea-url"
+              name="url"
+              type="text"
+              class="idea-input"
+              placeholder="https://... (se deixar vazio, geramos os links automaticamente!)"
+            />
+          </div>
+
+          <div class="idea-field">
+            <label for="idea-note">
+              Anotação / por que quero ir
+              <span class="idea-field__opt">(opcional)</span>
+            </label>
+            <textarea
+              id="idea-note"
+              name="note"
+              class="idea-textarea"
+              maxlength="260"
+              placeholder="Ex.: Vi um vídeo com sobremesa coreana linda, ou tentar ir de terça grátis..."
+            ></textarea>
+          </div>
+
+          <div class="idea-auto-box">
+            <strong>★ Links automáticos:</strong> toda ideia que você adicionar já ganha botões diretos para
+            <strong>vídeos no YouTube</strong>, <strong>TikTok</strong>, <strong>blogs/guias</strong>,
+            <strong>Google Maps</strong> e o <strong>site oficial</strong> (quando reconhecido em SP)!
+          </div>
+
+          <button type="submit" class="zine-btn zine-btn--pink">+ Adicionar ideia ao mural</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="ideas-board-header">
+          <h2 class="ideas-board-title">
+            ★ Mural da Veralice (${state.ideas.length} ${state.ideas.length === 1 ? "ideia" : "ideias"})
+          </h2>
+          ${
+            state.ideas.length > 0
+              ? `<button type="button" class="zine-btn zine-btn--sm" id="copy-ideas-btn">📋 Copiar lista pro WhatsApp</button>`
+              : ""
+          }
+        </div>
+
+        <div class="ideas-grid">
+          ${
+            state.ideas.length === 0
+              ? `<div class="ideas-empty">
+                   <p style="font-family:var(--font-display);font-weight:700;font-size:1.05rem;">Seu mural ainda está em branco!</p>
+                   <p style="color:var(--ink-soft);font-size:0.92rem;">Escreva aqui do lado qualquer lugar, café, museu ou passeio que der vontade de conhecer em SP — ou clique numa das sugestões bônus abaixo.</p>
+                 </div>`
+              : state.ideas
+                  .map((idea) => {
+                    const vibeObj = IDEA_VIBES.find((v) => v.id === idea.vibe) || IDEA_VIBES[0];
+                    const official = detectKnownPlace(idea.title);
+                    const auto = buildIdeaAutoLinks(idea.title);
+                    const savedUrl = normalizeUrl(idea.customUrl);
+                    const showOfficial =
+                      official && (!savedUrl || normalizeSearch(official.url) !== normalizeSearch(savedUrl));
+                    const isEditing = state.editingIdeaId === idea.id;
+
+                    return `
+                      <article class="idea-card ${idea.done ? "is-done" : ""}" style="--idea-bg:${vibeObj.color};">
+                        <div class="idea-card__top">
+                          <span class="idea-card__vibe">${vibeObj.label}</span>
+                          <div class="idea-card__controls">
+                            <button
+                              type="button"
+                              class="idea-icon-btn ${idea.done ? "is-done" : ""}"
+                              data-idea-done="${idea.id}"
+                              title="${idea.done ? "Desmarcar" : "Marcar como feito"}"
+                              aria-label="Marcar ideia como feita"
+                            >${idea.done ? "✓" : "○"}</button>
+                            <button
+                              type="button"
+                              class="idea-icon-btn"
+                              data-idea-edit-link="${idea.id}"
+                              title="${savedUrl ? "Editar link salvo" : "Adicionar link de vídeo/site"}"
+                              aria-label="Editar link da ideia"
+                            >🔗</button>
+                            <button
+                              type="button"
+                              class="idea-icon-btn idea-icon-btn--danger"
+                              data-idea-delete="${idea.id}"
+                              title="Remover ideia"
+                              aria-label="Remover ideia"
+                            >✕</button>
+                          </div>
+                        </div>
+
+                        <h3 class="idea-card__title">${escapeHtml(idea.title)}</h3>
+                        ${idea.note ? `<p class="idea-card__note">${escapeHtml(idea.note)}</p>` : ""}
+
+                        <div class="idea-card__links">
+                          ${
+                            savedUrl
+                              ? `<a href="${escapeHtml(savedUrl)}" target="_blank" rel="noopener noreferrer" class="idea-link-chip idea-link-chip--saved">
+                                   ${detectLinkLabel(savedUrl)} ↗
+                                 </a>`
+                              : ""
+                          }
+                          ${
+                            showOfficial
+                              ? `<a href="${official.url}" target="_blank" rel="noopener noreferrer" class="idea-link-chip idea-link-chip--official">
+                                   ★ ${official.label} ↗
+                                 </a>`
+                              : ""
+                          }
+                          <a href="${auto.youtube}" target="_blank" rel="noopener noreferrer" class="idea-link-chip idea-link-chip--yt">
+                            ▶ Vídeos (YouTube) ↗
+                          </a>
+                          <a href="${auto.tiktok}" target="_blank" rel="noopener noreferrer" class="idea-link-chip idea-link-chip--tiktok">
+                            ♪ TikTok ↗
+                          </a>
+                          <a href="${auto.blog}" target="_blank" rel="noopener noreferrer" class="idea-link-chip idea-link-chip--blog">
+                            ✎ Blogs & Matérias ↗
+                          </a>
+                          <a href="${auto.maps}" target="_blank" rel="noopener noreferrer" class="idea-link-chip idea-link-chip--maps">
+                            📍 Maps ↗
+                          </a>
+                        </div>
+
+                        ${
+                          isEditing
+                            ? `<form class="idea-inline-edit" data-idea-save-link="${idea.id}">
+                                 <input type="text" name="editUrl" value="${escapeHtml(idea.customUrl || "")}" placeholder="Cole o link do vídeo, site ou blog..." />
+                                 <button type="submit" class="zine-btn zine-btn--dark zine-btn--sm">Salvar link</button>
+                               </form>`
+                            : ""
+                        }
+                      </article>
+                    `;
+                  })
+                  .join("")
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="bonus-section" aria-label="Sugestões extras de rolês em SP">
+      <h2 class="bonus-section__title">★ Quer inspiração extra? Adicione com 1 clique ao seu mural:</h2>
+      <div class="bonus-grid">
+        ${BONUS_IDEA_SUGGESTIONS.map((item, idx) => {
+          const alreadyAdded = state.ideas.some(
+            (i) => normalizeSearch(i.title) === normalizeSearch(item.title)
+          );
+          return `
+            <div class="bonus-card">
+              <div>
+                <h3 class="bonus-card__title">${item.title}</h3>
+                <p class="bonus-card__note">${item.note}</p>
+              </div>
+              <button
+                type="button"
+                class="zine-btn zine-btn--sm ${alreadyAdded ? "" : "zine-btn--dark"}"
+                data-add-bonus="${idx}"
+                ${alreadyAdded ? "disabled" : ""}
+              >${alreadyAdded ? "✓ Já está no mural" : "+ Adicionar ao mural"}</button>
+            </div>`;
+        }).join("")}
+      </div>
+    </section>
+
+    <footer class="zine-footer">
+      <span class="zine-footer__meta">VERALICE EM SP • Página Extra: Ideias de Rolês (salvo no seu dispositivo)</span>
+      <div class="zine-footer__nav">
+        <a href="#indice" class="zine-btn zine-btn--sm">← Tracklist (12 rolês)</a>
+        <a href="#metro" class="zine-btn zine-btn--sm">Guia de Metrô →</a>
       </div>
     </footer>
   `;
@@ -668,6 +962,141 @@ function bindEvents(app) {
       }, 250);
     });
   });
+
+  // Eventos da página IDEIAS DE ROLÊS
+  const ideaTitleInput = app.querySelector("#idea-title");
+  const detectedHint = app.querySelector("#idea-detected-hint");
+  if (ideaTitleInput && detectedHint) {
+    ideaTitleInput.addEventListener("input", () => {
+      const match = detectKnownPlace(ideaTitleInput.value);
+      if (match) {
+        detectedHint.textContent = `★ Site oficial detectado: ${match.label} (será linkado automaticamente!)`;
+        detectedHint.classList.add("is-visible");
+      } else {
+        detectedHint.textContent = "";
+        detectedHint.classList.remove("is-visible");
+      }
+    });
+  }
+
+  app.querySelectorAll("[data-select-vibe]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedVibe = btn.dataset.selectVibe;
+      app.querySelectorAll("[data-select-vibe]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.selectVibe === state.selectedVibe);
+      });
+    });
+  });
+
+  const ideaForm = app.querySelector("#idea-form");
+  if (ideaForm) {
+    ideaForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = ideaForm.elements.title.value.trim();
+      if (!title) return;
+      const customUrl = normalizeUrl(ideaForm.elements.url.value);
+      const note = ideaForm.elements.note.value.trim();
+
+      state.ideas.unshift({
+        id: `idea_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        vibe: state.selectedVibe,
+        customUrl,
+        note,
+        done: false
+      });
+      saveState();
+      showToast(`★ "${title}" adicionado com links prontos!`);
+      render({ preserveScroll: true });
+    });
+  }
+
+  app.querySelectorAll("[data-idea-done]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idea = state.ideas.find((i) => i.id === btn.dataset.ideaDone);
+      if (!idea) return;
+      idea.done = !idea.done;
+      saveState();
+      showToast(idea.done ? `✓ "${idea.title}" marcado como feito!` : `"${idea.title}" reaberto!`);
+      render({ preserveScroll: true });
+    });
+  });
+
+  app.querySelectorAll("[data-idea-delete]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.ideaDelete;
+      state.ideas = state.ideas.filter((i) => i.id !== id);
+      if (state.editingIdeaId === id) state.editingIdeaId = null;
+      saveState();
+      showToast("Ideia removida do mural.");
+      render({ preserveScroll: true });
+    });
+  });
+
+  app.querySelectorAll("[data-idea-edit-link]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.ideaEditLink;
+      state.editingIdeaId = state.editingIdeaId === id ? null : id;
+      render({ preserveScroll: true });
+    });
+  });
+
+  app.querySelectorAll("[data-idea-save-link]").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = form.dataset.ideaSaveLink;
+      const idea = state.ideas.find((i) => i.id === id);
+      if (!idea) return;
+      const raw = form.elements.editUrl.value.trim();
+      idea.customUrl = normalizeUrl(raw);
+      state.editingIdeaId = null;
+      saveState();
+      showToast(idea.customUrl ? "🔗 Link salvo na ideia!" : "Link removido.");
+      render({ preserveScroll: true });
+    });
+  });
+
+  app.querySelectorAll("[data-add-bonus]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = BONUS_IDEA_SUGGESTIONS[Number(btn.dataset.addBonus)];
+      if (!item) return;
+      state.ideas.unshift({
+        id: `idea_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title: item.title,
+        vibe: item.vibe,
+        customUrl: item.customUrl || "",
+        note: item.note || "",
+        done: false
+      });
+      saveState();
+      showToast(`★ "${item.title}" foi pro seu mural!`);
+      render({ preserveScroll: true });
+    });
+  });
+
+  const copyIdeasBtn = app.querySelector("#copy-ideas-btn");
+  if (copyIdeasBtn) {
+    copyIdeasBtn.addEventListener("click", async () => {
+      const lines = [
+        "★ IDEIAS DE ROLÊS EM SP — VERALICE ★",
+        "",
+        ...state.ideas.map((idea, i) => {
+          const official = detectKnownPlace(idea.title);
+          const auto = buildIdeaAutoLinks(idea.title);
+          const mainLink = normalizeUrl(idea.customUrl) || official?.url || auto.youtube;
+          const status = idea.done ? "[✓]" : "[ ]";
+          const notePart = idea.note ? ` — ${idea.note}` : "";
+          return `${status} ${i + 1}. ${idea.title}${notePart}\n   ${mainLink}`;
+        })
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("📋 Lista copiada! Só colar no WhatsApp!");
+      } catch {
+        showToast("Não foi possível copiar automaticamente.");
+      }
+    });
+  }
 }
 
 function render({ preserveScroll = false } = {}) {
@@ -682,6 +1111,8 @@ function render({ preserveScroll = false } = {}) {
     html = renderCover();
   } else if (route === "indice") {
     html = renderIndex();
+  } else if (route === "ideias") {
+    html = renderIdeas();
   } else if (route === "metro") {
     html = renderMetro();
   } else {
@@ -701,7 +1132,7 @@ function render({ preserveScroll = false } = {}) {
 window.addEventListener("keydown", (e) => {
   if (e.target && ["TEXTAREA", "INPUT"].includes(e.target.tagName)) return;
   const route = getCurrentRoute();
-  const order = ["capa", "indice", ...ROLES.map((r) => r.slug), "metro"];
+  const order = ["capa", "indice", ...ROLES.map((r) => r.slug), "metro", "ideias"];
   const idx = order.indexOf(route);
   if (idx === -1) return;
 
