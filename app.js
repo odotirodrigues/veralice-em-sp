@@ -1,12 +1,11 @@
 (() => {
-const {
-  ROLES,
-  METRO_GUIDE,
-  KIT_VERAO_ITEMS,
-  IDEA_VIBES,
-  KNOWN_SP_PLACES,
-  BONUS_IDEA_SUGGESTIONS
-} = window.ZINE_DATA;
+const data = window.ZINE_DATA || {};
+const ROLES = data.ROLES || [];
+const METRO_GUIDE = data.METRO_GUIDE || [];
+const KIT_VERAO_ITEMS = data.KIT_VERAO_ITEMS || [];
+const IDEA_VIBES = data.IDEA_VIBES || [];
+const KNOWN_SP_PLACES = data.KNOWN_SP_PLACES || [];
+const BONUS_IDEA_SUGGESTIONS = data.BONUS_IDEA_SUGGESTIONS || [];
 
 const STORAGE_KEY = "veralice_sp_zine_v1";
 
@@ -103,11 +102,15 @@ function getCurrentRoute() {
 }
 
 function navigate(route) {
-  if (window.location.hash !== `#${route}`) {
-    window.location.hash = `#${route}`;
-  } else {
-    render();
+  const targetHash = `#${route}`;
+  if (window.location.hash !== targetHash) {
+    try {
+      window.history.pushState(null, "", targetHash);
+    } catch {
+      window.location.hash = targetHash;
+    }
   }
+  render();
 }
 
 function toggleRoleDone(roleId) {
@@ -1124,9 +1127,21 @@ function render({ preserveScroll = false } = {}) {
   bindEvents(app);
 
   if (!preserveScroll) {
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo(0, 0);
   }
 }
+
+// Intercepta cliques em links internos (#capa, #indice, #ideias, #metro, #role-XX)
+// para garantir navegação instantânea em qualquer navegador/webview
+document.addEventListener("click", (e) => {
+  const link = e.target.closest('a[href^="#"]');
+  if (!link) return;
+  const href = link.getAttribute("href") || "";
+  const route = href.replace(/^#/, "").trim();
+  if (!route) return;
+  e.preventDefault();
+  navigate(route);
+});
 
 // Atalhos de teclado (← e →) para folhear o zine no PC
 window.addEventListener("keydown", (e) => {
@@ -1144,6 +1159,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("hashchange", () => render());
+window.addEventListener("popstate", () => render());
 
 loadState();
 render();
