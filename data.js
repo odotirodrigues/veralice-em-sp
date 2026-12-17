@@ -2,6 +2,11 @@
 // Todos os 12 rolês, links oficiais, mapas e guia de metrô baseados no zine original.
 
 window.ZINE_DATA = window.ZINE_DATA || {};
+window.ZINE_DATA.SUPABASE = {
+  url: "https://zthngvbxpxctopghrsxv.supabase.co",
+  key: "sb_publishable_m3AS9q8sVQhfEEGt1o62uA_uN2XzQ5O",
+  table: "ideias_roles"
+};
 window.ZINE_DATA.ROLES = [
   {
     id: 1,

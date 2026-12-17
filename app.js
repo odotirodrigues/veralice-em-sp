@@ -1,5 +1,6 @@
 (() => {
 const data = window.ZINE_DATA || {};
+const SUPABASE = data.SUPABASE || null;
 const ROLES = data.ROLES || [];
 const METRO_GUIDE = data.METRO_GUIDE || [];
 const KIT_VERAO_ITEMS = data.KIT_VERAO_ITEMS || [];
@@ -14,6 +15,8 @@ const state = {
   kitChecked: new Set(),
   notes: {},
   ideas: [],
+  syncStatus: "syncing", // "syncing" | "online" | "offline"
+  isSubmittingIdea: false,
   selectedVibe: "kpop",
   editingIdeaId: null,
   stationFilter: "todos",
@@ -22,6 +25,7 @@ const state = {
 };
 
 let toastTimer = null;
+let ideasPollTimer = null;
 
 function loadState() {
   try {
@@ -134,6 +138,175 @@ function toggleRoleDone(roleId) {
 
 function mapsUrl(query) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+/* ==========================================================================
+   Sincronização na Nuvem (Supabase REST API — compartilhado em tempo real)
+   ========================================================================== */
+
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE.key,
+    ...extra
+  };
+}
+
+function mapCloudRow(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title || ""),
+    vibe: String(row.vibe || "kpop"),
+    customUrl: String(row.custom_url || ""),
+    note: String(row.note || ""),
+    done: Boolean(row.done),
+    createdAt: row.created_at || ""
+  };
+}
+
+function isUserTypingInIdeas() {
+  if (state.editingIdeaId) return true;
+  const active = document.activeElement;
+  if (!active) return false;
+  return Boolean(active.closest && active.closest("#idea-form, .idea-inline-edit"));
+}
+
+async function fetchCloudIdeas({ silent = false } = {}) {
+  if (!SUPABASE || !SUPABASE.url || !SUPABASE.key) return;
+  if (!silent) {
+    state.syncStatus = "syncing";
+    updateSyncBadge();
+  }
+  try {
+    const endpoint = `${SUPABASE.url}/rest/v1/${SUPABASE.table}?select=*&order=created_at.desc`;
+    const res = await fetch(endpoint, {
+      method: "GET",
+      headers: supabaseHeaders(),
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    const mapped = Array.isArray(rows) ? rows.map(mapCloudRow) : [];
+    const changed = JSON.stringify(mapped) !== JSON.stringify(state.ideas);
+    state.ideas = mapped;
+    state.syncStatus = "online";
+    saveState();
+
+    if (getCurrentRoute() === "ideias") {
+      if (changed && !isUserTypingInIdeas()) {
+        render({ preserveScroll: true });
+      } else {
+        updateSyncBadge();
+      }
+    }
+  } catch {
+    state.syncStatus = "offline";
+    updateSyncBadge();
+  }
+}
+
+async function addCloudIdea({ title, vibe, customUrl, note }) {
+  if (!SUPABASE || !SUPABASE.url || !SUPABASE.key) return false;
+  state.isSubmittingIdea = true;
+  try {
+    const endpoint = `${SUPABASE.url}/rest/v1/${SUPABASE.table}`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: supabaseHeaders({
+        "Content-Type": "application/json",
+        Prefer: "return=representation"
+      }),
+      body: JSON.stringify({
+        title,
+        vibe,
+        custom_url: customUrl || "",
+        note: note || "",
+        done: false
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows[0]) {
+      state.ideas.unshift(mapCloudRow(rows[0]));
+    } else {
+      await fetchCloudIdeas({ silent: true });
+    }
+    state.syncStatus = "online";
+    saveState();
+    return true;
+  } catch {
+    state.syncStatus = "offline";
+    updateSyncBadge();
+    return false;
+  } finally {
+    state.isSubmittingIdea = false;
+  }
+}
+
+async function patchCloudIdea(id, patch) {
+  if (!SUPABASE || !SUPABASE.url || !SUPABASE.key) return false;
+  try {
+    const endpoint = `${SUPABASE.url}/rest/v1/${SUPABASE.table}?id=eq.${encodeURIComponent(id)}`;
+    const res = await fetch(endpoint, {
+      method: "PATCH",
+      headers: supabaseHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(patch)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.syncStatus = "online";
+    return true;
+  } catch {
+    state.syncStatus = "offline";
+    updateSyncBadge();
+    return false;
+  }
+}
+
+async function deleteCloudIdea(id) {
+  if (!SUPABASE || !SUPABASE.url || !SUPABASE.key) return false;
+  try {
+    const endpoint = `${SUPABASE.url}/rest/v1/${SUPABASE.table}?id=eq.${encodeURIComponent(id)}`;
+    const res = await fetch(endpoint, {
+      method: "DELETE",
+      headers: supabaseHeaders()
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.syncStatus = "online";
+    return true;
+  } catch {
+    state.syncStatus = "offline";
+    updateSyncBadge();
+    return false;
+  }
+}
+
+function updateSyncBadge() {
+  const pill = document.getElementById("sync-status-pill");
+  if (!pill) return;
+  pill.classList.remove("is-syncing", "is-offline");
+  if (state.syncStatus === "syncing") {
+    pill.classList.add("is-syncing");
+    pill.textContent = "↻ Sincronizando...";
+  } else if (state.syncStatus === "offline") {
+    pill.classList.add("is-offline");
+    pill.textContent = "⚠ Sem nuvem (cópia local)";
+  } else {
+    pill.textContent = "☁ Sincronizado ao vivo";
+  }
+}
+
+function manageIdeasPolling(route) {
+  if (ideasPollTimer) {
+    clearInterval(ideasPollTimer);
+    ideasPollTimer = null;
+  }
+  if (route === "ideias") {
+    fetchCloudIdeas({ silent: state.ideas.length > 0 });
+    ideasPollTimer = setInterval(() => {
+      if (!document.hidden && getCurrentRoute() === "ideias") {
+        fetchCloudIdeas({ silent: true });
+      }
+    }, 10000);
+  }
 }
 
 function normalizeUrl(raw) {
@@ -749,13 +922,28 @@ function renderIdeas() {
       <div>
         <div class="ideas-board-header">
           <h2 class="ideas-board-title">
-            ★ Mural da Veralice (${state.ideas.length} ${state.ideas.length === 1 ? "ideia" : "ideias"})
+            ★ Mural Compartilhado (${state.ideas.length} ${state.ideas.length === 1 ? "ideia" : "ideias"})
           </h2>
-          ${
-            state.ideas.length > 0
-              ? `<button type="button" class="zine-btn zine-btn--sm" id="copy-ideas-btn">📋 Copiar lista pro WhatsApp</button>`
-              : ""
-          }
+          <div class="ideas-board-actions">
+            <span
+              id="sync-status-pill"
+              class="sync-pill ${state.syncStatus === "syncing" ? "is-syncing" : state.syncStatus === "offline" ? "is-offline" : ""}"
+            >
+              ${
+                state.syncStatus === "syncing"
+                  ? "↻ Sincronizando..."
+                  : state.syncStatus === "offline"
+                    ? "⚠ Sem nuvem (cópia local)"
+                    : "☁ Sincronizado ao vivo"
+              }
+            </span>
+            <button type="button" class="zine-btn zine-btn--sm" id="refresh-ideas-btn" title="Buscar novidades da nuvem agora">↻ Atualizar</button>
+            ${
+              state.ideas.length > 0
+                ? `<button type="button" class="zine-btn zine-btn--sm" id="copy-ideas-btn">📋 WhatsApp</button>`
+                : ""
+            }
+          </div>
         </div>
 
         <div class="ideas-grid">
@@ -878,7 +1066,7 @@ function renderIdeas() {
     </section>
 
     <footer class="zine-footer">
-      <span class="zine-footer__meta">VERALICE EM SP • Página Extra: Ideias de Rolês (salvo no seu dispositivo)</span>
+      <span class="zine-footer__meta">VERALICE EM SP • Mural Compartilhado na Nuvem (atualiza automaticamente!)</span>
       <div class="zine-footer__nav">
         <a href="#indice" class="zine-btn zine-btn--sm">← Tracklist (12 rolês)</a>
         <a href="#metro" class="zine-btn zine-btn--sm">Guia de Metrô →</a>
@@ -993,46 +1181,72 @@ function bindEvents(app) {
 
   const ideaForm = app.querySelector("#idea-form");
   if (ideaForm) {
-    ideaForm.addEventListener("submit", (e) => {
+    ideaForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (state.isSubmittingIdea) return;
       const title = ideaForm.elements.title.value.trim();
       if (!title) return;
       const customUrl = normalizeUrl(ideaForm.elements.url.value);
       const note = ideaForm.elements.note.value.trim();
 
-      state.ideas.unshift({
-        id: `idea_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      const submitBtn = ideaForm.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "☁ Salvando na nuvem...";
+      }
+
+      const ok = await addCloudIdea({
         title,
         vibe: state.selectedVibe,
         customUrl,
-        note,
-        done: false
+        note
       });
-      saveState();
-      showToast(`★ "${title}" adicionado com links prontos!`);
+
+      if (ok) {
+        showToast(`☁ "${title}" salvo na nuvem para todos verem!`);
+      } else {
+        showToast("⚠ Sem conexão agora — tente novamente em instantes.");
+      }
       render({ preserveScroll: true });
     });
   }
 
+  const refreshIdeasBtn = app.querySelector("#refresh-ideas-btn");
+  if (refreshIdeasBtn) {
+    refreshIdeasBtn.addEventListener("click", async () => {
+      await fetchCloudIdeas({ silent: false });
+      render({ preserveScroll: true });
+      showToast("☁ Mural atualizado!");
+    });
+  }
+
   app.querySelectorAll("[data-idea-done]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const idea = state.ideas.find((i) => i.id === btn.dataset.ideaDone);
       if (!idea) return;
       idea.done = !idea.done;
       saveState();
-      showToast(idea.done ? `✓ "${idea.title}" marcado como feito!` : `"${idea.title}" reaberto!`);
       render({ preserveScroll: true });
+      const ok = await patchCloudIdea(idea.id, { done: idea.done });
+      showToast(
+        ok
+          ? idea.done
+            ? `✓ "${idea.title}" marcado como feito!`
+            : `"${idea.title}" reaberto!`
+          : "⚠ Não foi possível sincronizar agora."
+      );
     });
   });
 
   app.querySelectorAll("[data-idea-delete]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const id = btn.dataset.ideaDelete;
       state.ideas = state.ideas.filter((i) => i.id !== id);
       if (state.editingIdeaId === id) state.editingIdeaId = null;
       saveState();
-      showToast("Ideia removida do mural.");
       render({ preserveScroll: true });
+      const ok = await deleteCloudIdea(id);
+      showToast(ok ? "Ideia removida do mural compartilhado." : "⚠ Erro ao remover da nuvem.");
     });
   });
 
@@ -1045,7 +1259,7 @@ function bindEvents(app) {
   });
 
   app.querySelectorAll("[data-idea-save-link]").forEach((form) => {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = form.dataset.ideaSaveLink;
       const idea = state.ideas.find((i) => i.id === id);
@@ -1054,25 +1268,32 @@ function bindEvents(app) {
       idea.customUrl = normalizeUrl(raw);
       state.editingIdeaId = null;
       saveState();
-      showToast(idea.customUrl ? "🔗 Link salvo na ideia!" : "Link removido.");
       render({ preserveScroll: true });
+      const ok = await patchCloudIdea(id, { custom_url: idea.customUrl });
+      showToast(
+        ok
+          ? idea.customUrl
+            ? "🔗 Link salvo na nuvem!"
+            : "Link removido."
+          : "⚠ Erro ao salvar link na nuvem."
+      );
     });
   });
 
   app.querySelectorAll("[data-add-bonus]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
+      if (state.isSubmittingIdea) return;
       const item = BONUS_IDEA_SUGGESTIONS[Number(btn.dataset.addBonus)];
       if (!item) return;
-      state.ideas.unshift({
-        id: `idea_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      btn.disabled = true;
+      btn.textContent = "☁ Salvando...";
+      const ok = await addCloudIdea({
         title: item.title,
         vibe: item.vibe,
         customUrl: item.customUrl || "",
-        note: item.note || "",
-        done: false
+        note: item.note || ""
       });
-      saveState();
-      showToast(`★ "${item.title}" foi pro seu mural!`);
+      showToast(ok ? `☁ "${item.title}" foi pro mural compartilhado!` : "⚠ Erro ao salvar na nuvem.");
       render({ preserveScroll: true });
     });
   });
@@ -1128,6 +1349,7 @@ function render({ preserveScroll = false } = {}) {
 
   if (!preserveScroll) {
     window.scrollTo(0, 0);
+    manageIdeasPolling(route);
   }
 }
 
@@ -1160,7 +1382,13 @@ window.addEventListener("keydown", (e) => {
 
 window.addEventListener("hashchange", () => render());
 window.addEventListener("popstate", () => render());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && getCurrentRoute() === "ideias") {
+    fetchCloudIdeas({ silent: true });
+  }
+});
 
 loadState();
 render();
+fetchCloudIdeas({ silent: true });
 })();
